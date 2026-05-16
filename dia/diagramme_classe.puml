@@ -1,0 +1,102 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Utilisateur {
+  +int id_user
+  +string email
+  +string mot_de_passe
+  +string tel
+  +int id_personne
+  +int id_role
+}
+
+class Personne {
+  +int id_personne
+  +string nom
+  +string prenom
+}
+
+class Role {
+  +int id_role
+  +string nom_role
+}
+
+class Participant {
+  +int id_participant
+  +int id_user
+}
+
+class Evenement {
+  +int id_evenement
+  +string titre
+  +string description
+  +datetime date_debut
+  +datetime date_fin
+  +string lieu
+  +int capacite
+  +string image
+  +string statut
+  +decimal prix
+  +int id_categorie
+  +int id_organisateur
+}
+
+class Categorie {
+  +int id_categorie
+  +string libelle
+  +string description
+}
+
+class Inscription {
+  +int id_inscription
+  +datetime date_inscription
+  +string statut
+  +int id_participant
+  +int id_evenement
+  +string qr_token
+  +datetime used_at
+  +datetime expires_at
+}
+
+class Message {
+  +int id
+  +int sender_id
+  +int receiver_id
+  +int event_id
+  +string subject
+  +text content
+  +bool is_read
+  +datetime read_at
+}
+
+class Notification {
+  +int id
+  +int user_id
+  +string type
+  +string message
+  +array data
+  +datetime read_at
+}
+
+Personne "1" <|-- "0..1" Utilisateur : personne
+Role "1" <|-- "0..*" Utilisateur : role
+Utilisateur "1" -- "0..1" Participant : participant
+Utilisateur "1" -- "0..*" Evenement : organisateur
+Utilisateur "1" -- "0..*" Notification : notifications
+Utilisateur "1" --> "0..*" Message : sender
+Utilisateur "1" <-- "0..*" Message : receiver
+
+Participant "1" --> "0..*" Inscription : inscriptions
+Evenement "1" --> "0..*" Inscription : inscriptions
+Inscription "*" --> "1" Participant : participant
+Inscription "*" --> "1" Evenement : evenement
+
+Evenement "*" -- "*" Categorie : categories
+Categorie "*" -- "*" Evenement : evenements
+Message "0..1" --> "0..1" Evenement : event
+
+note right of Evenement
+  Jointure simple : categorie_evenement
+end note
+
+@enduml

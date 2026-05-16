@@ -1,0 +1,331 @@
+================================================================================
+                 CODES PLANTUML CORRIGÉS - TOUTES LES FIGURES
+================================================================================
+
+À utiliser avec StarUML ou PlantUML Online
+
+================================================================================
+FIGURE 1 : Cas d'utilisation - S'inscrire à un événement (VALIDE ✅)
+================================================================================
+
+@startuml Figure1_Inscrire_Evenement
+left to right direction
+
+actor Participant
+actor Système
+
+rectangle "Système de Gestion d'Événements" {
+  usecase "Consulter les évènements" as UC1
+  usecase "Voir les détails d'un évènement" as UC2
+  usecase "S'inscrire à un évènement" as UC3
+  usecase "Recevoir une notification" as UC4
+  usecase "Télécharger le billet QR code" as UC5
+}
+
+Participant --> UC1
+Participant --> UC2
+Participant --> UC3
+UC3 --> UC4
+UC3 --> UC5
+Système --> UC1
+Système --> UC2
+Système --> UC3
+Système --> UC4
+Système --> UC5
+
+note bottom of UC3
+  Contrôleur réel:
+  InscriptionController
+  (app/Http/Controllers/site/)
+end note
+@enduml
+
+
+================================================================================
+FIGURE 2 : Séquence - Créer un compte (CORRIGÉE ⚠️)
+================================================================================
+
+@startuml Figure2_Creer_Compte
+actor Utilisateur
+participant Interface
+participant "Contrôleur d'inscription" as InscriptionCtrl
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède au formulaire
+Utilisateur -> Interface : Remplit le formulaire
+Interface -> InscriptionCtrl : Envoie les données
+InscriptionCtrl -> InscriptionCtrl : Valide les informations
+
+alt Validation échoue
+  InscriptionCtrl --> Interface : Erreurs
+  Interface --> Utilisateur : Affiche erreurs à corriger
+else Validation réussie
+  InscriptionCtrl -> BD : Crée Personne
+  BD --> InscriptionCtrl : ID Personne
+  InscriptionCtrl -> BD : Crée Utilisateur
+  BD --> InscriptionCtrl : ID Utilisateur
+  InscriptionCtrl --> Interface : Compte créé
+  Interface --> Utilisateur : Redirection /login
+end
+
+note right of InscriptionCtrl
+  Contrôleur réel:
+  App\Http\Controllers\Auth\
+  RegisteredUserController
+
+  Route: POST /register
+end note
+@enduml
+
+
+================================================================================
+FIGURE 3 : Séquence - S'authentifier (CORRIGÉE ⚠️)
+================================================================================
+
+@startuml Figure3_Authentifier
+actor Utilisateur
+participant "Interface de Connexion" as Interface
+participant "Contrôleur de connexion" as ConnexionCtrl
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède à la connexion
+Utilisateur -> Interface : Saisit email/mot de passe
+Interface -> ConnexionCtrl : Envoie identifiants
+ConnexionCtrl -> BD : Recherche l'utilisateur
+BD --> ConnexionCtrl : Résultat
+
+alt Utilisateur non trouvé
+  ConnexionCtrl --> Interface : Email invalide
+  Interface --> Utilisateur : Affiche erreur
+else Utilisateur trouvé
+  ConnexionCtrl -> ConnexionCtrl : Vérifie le mot de passe
+
+  alt Mot de passe incorrect
+    ConnexionCtrl --> Interface : Mot de passe invalide
+    Interface --> Utilisateur : Affiche erreur
+  else Mot de passe correct
+    ConnexionCtrl -> ConnexionCtrl : Charge rôle/permissions
+    ConnexionCtrl -> ConnexionCtrl : Crée session
+
+    alt Email non vérifié
+      ConnexionCtrl --> Interface : Redirection vérification
+      Interface --> Utilisateur : Aller vérifier l'email
+    else Email vérifié
+      ConnexionCtrl --> Interface : Connexion réussie
+      Interface --> Utilisateur : Redirection /dashboard
+    end
+  end
+end
+
+note right of ConnexionCtrl
+  Contrôleur réel:
+  App\Http\Controllers\Auth\
+  AuthenticatedSessionController
+
+  Route: POST /login
+  Middleware: verified
+end note
+@enduml
+
+
+================================================================================
+FIGURE 4 : Séquence - Créer un événement (CORRIGÉE ❌)
+================================================================================
+
+@startuml Figure4_Creer_Evenement
+actor Organisateur
+participant Interface
+participant AssistantController
+participant EvenementController
+participant "Base de Données" as BD
+participant Email
+participant Admin
+
+Organisateur -> Interface : Accède au création
+Interface -> AssistantController : GET /assistant
+AssistantController -> AssistantController : Vérifie hasDashboardAccess()
+
+alt Non autorisé
+  AssistantController --> Interface : Erreur 403
+  Interface --> Organisateur : Accès refusé
+else Autorisé
+  AssistantController --> Interface : Affiche chatbot
+
+  Interface -> Organisateur : Question 1 : Titre ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 2 : Date début ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 3 : Date fin ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 4 : Lieu ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 5 : Capacité ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 6 : Prix ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 7 : Catégorie ?
+  Organisateur -> Interface : Répond
+
+  Interface -> Organisateur : Affiche récapitulatif
+  Organisateur -> Interface : Valide et soumet le formulaire
+
+  Interface -> EvenementController : POST /dashboard/evenements
+  EvenementController -> EvenementController : Valide les données
+
+  alt Validation échoue
+    EvenementController --> Interface : Erreurs de validation
+    Interface --> Organisateur : Affiche erreurs
+  else Validation réussie
+    EvenementController -> BD : Crée l'événement
+    BD --> EvenementController : ID événement retourné
+    EvenementController -> EvenementController : Passe le statut à "En attente"
+    EvenementController -> Email : Envoie confirmation au créateur
+    EvenementController -> Email : Envoie notification à l'admin
+    EvenementController --> Interface : Succès
+    Interface --> Organisateur : Événement créé en attente
+
+    Email --> Organisateur : Email de confirmation
+    Email --> Admin : Email de validation requise
+
+    Admin -> Interface : Examine l'événement
+    Admin -> EvenementController : POST confirm ou reject
+
+    alt Admin approuve
+      EvenementController -> BD : Passe le statut à "Actif"
+      EvenementController -> Email : Notifie l'organisateur
+      Email --> Organisateur : Événement approuvé
+    else Admin rejette
+      EvenementController -> BD : Passe le statut à "Rejeté"
+      EvenementController -> Email : Envoie la raison
+      Email --> Organisateur : Événement rejeté avec raison
+    end
+  end
+end
+
+note right of EvenementController
+  Contrôleur réel:
+  App\Http\Controllers\Dashboard\
+  EvenementController
+
+  Routes:
+  POST /dashboard/evenements (store)
+  POST /dashboard/evenements/{id}/confirm (admin)
+  POST /dashboard/evenements/{id}/reject (admin)
+
+  Middleware: auth, verified, dashboard
+end note
+
+note right of AssistantController
+  Contrôleur réel:
+  App\Http\Controllers\site\
+  AssistantController
+
+  Route: GET /assistant
+  Vérifie: hasDashboardAccess()
+end note
+@enduml
+
+
+================================================================================
+                         RÉSUMÉ DES CORRECTIONS
+================================================================================
+
+FIGURE 1: ✅ Code inchangé (valide)
+  - Acteur: Participant
+  - Contrôleur: InscriptionController
+
+FIGURE 2: ⚠️ Code corrigé
+  - Avant: "Contrôleur"
+  - Après: "Contrôleur d'inscription"
+  - Ajout: Gestion d'erreur de validation
+
+FIGURE 3: ⚠️ Code corrigé
+  - Avant: "Contrôleur Auth"
+  - Après: "Contrôleur de connexion"
+  - Ajout: Gestion email non trouvé
+  - Ajout: Gestion mot de passe incorrect
+  - Ajout: Vérification email vérifié
+
+FIGURE 4: ❌ Code entièrement refondu
+  - Avant: Chatbot → Système directement
+  - Après: Chatbot affiche formulaire → Organisateur soumet → EvenementController
+  - Ajout: AssistantController (affichage)
+  - Ajout: EvenementController (création BD)
+  - Ajout: Vérification hasDashboardAccess()
+  - Ajout: Processus validation admin complet
+  - Ajout: Statuts d'événement
+
+
+================================================================================
+                    COMMENT UTILISER CES CODES
+================================================================================
+
+MÉTHODE 1: StarUML
+──────────────────
+1. Ouvrir StarUML
+2. Créer un nouveau diagramme
+3. Choisir le type (Use Case ou Sequence)
+4. Copier-coller le code
+5. Générer le diagramme
+
+MÉTHODE 2: PlantUML Online
+──────────────────────────
+1. Aller sur: https://www.plantuml.com/plantuml/uml/
+2. Copier-coller le code @startuml ... @enduml
+3. Cliquer "Submit"
+4. Télécharger l'image
+
+MÉTHODE 3: VS Code + Extension PlantUML
+────────────────────────────────────────
+1. Installer l'extension: "PlantUML" (jebbs.plantuml)
+2. Créer un fichier: figure1.puml
+3. Copier-coller le code
+4. Clic droit → "Preview Current Diagram"
+5. Exporter en image (PNG/SVG)
+
+
+================================================================================
+                          FICHIERS À CRÉER
+================================================================================
+
+Créer 4 fichiers:
+
+figure1.puml
+───────────
+[Copier-coller le code Figure 1 complet]
+
+figure2.puml
+───────────
+[Copier-coller le code Figure 2 complet]
+
+figure3.puml
+───────────
+[Copier-coller le code Figure 3 complet]
+
+figure4.puml
+───────────
+[Copier-coller le code Figure 4 complet]
+
+
+================================================================================
+                      VALIDATIONS À RESPECTER
+================================================================================
+
+✅ À respecter:
+  ✓ Contrôleur d'inscription pour créer un compte
+  ✓ Contrôleur de connexion pour authentification
+  ✓ InscriptionController pour les inscriptions
+  ✓ AssistantController pour l'interface chatbot
+  ✓ EvenementController pour gérer les événements
+  ✓ Vérification hasDashboardAccess() obligatoire
+  ✓ Vérification de l'email avant redirection dashboard
+
+❌ À éviter:
+  ✗ "Contrôleur" générique
+  ✗ Chatbot envoyant directement aux données
+  ✗ Absence de vérification de permissions
+  ✗ Oubli de la phase de validation admin
+
+================================================================================
+                              FIN
+================================================================================

@@ -1,0 +1,44 @@
+@startuml Figure3_Authentifier
+actor Utilisateur
+participant "Interface de Connexion" as Interface
+participant "Contrôleur de connexion" as ConnexionCtrl
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède à la connexion
+Utilisateur -> Interface : Saisit email/mot de passe
+Interface -> ConnexionCtrl : Envoie identifiants
+ConnexionCtrl -> BD : Recherche l'utilisateur
+BD --> ConnexionCtrl : Résultat
+
+alt Utilisateur non trouvé
+  ConnexionCtrl --> Interface : Email invalide
+  Interface --> Utilisateur : Affiche erreur
+else Utilisateur trouvé
+  ConnexionCtrl -> ConnexionCtrl : Vérifie le mot de passe
+
+  alt Mot de passe incorrect
+    ConnexionCtrl --> Interface : Mot de passe invalide
+    Interface --> Utilisateur : Affiche erreur
+  else Mot de passe correct
+    ConnexionCtrl -> ConnexionCtrl : Charge rôle/permissions
+    ConnexionCtrl -> ConnexionCtrl : Crée session
+
+    alt Email non vérifié
+      ConnexionCtrl --> Interface : Redirection vérification
+      Interface --> Utilisateur : Aller vérifier l'email
+    else Email vérifié
+      ConnexionCtrl --> Interface : Connexion réussie
+      Interface --> Utilisateur : Redirection /dashboard
+    end
+  end
+end
+
+note right of ConnexionCtrl
+  Contrôleur réel:
+  App\Http\Controllers\Auth\
+  AuthenticatedSessionController
+
+  Route: POST /login
+  Middleware: verified
+end note
+@enduml

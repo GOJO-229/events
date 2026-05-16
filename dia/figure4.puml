@@ -1,0 +1,92 @@
+@startuml Figure4_Creer_Evenement
+actor Organisateur
+participant Interface
+participant AssistantController
+participant EvenementController
+participant "Base de Données" as BD
+participant Email
+participant Admin
+
+Organisateur -> Interface : Accède au création
+Interface -> AssistantController : GET /assistant
+AssistantController -> AssistantController : Vérifie hasDashboardAccess()
+
+alt Non autorisé
+  AssistantController --> Interface : Erreur 403
+  Interface --> Organisateur : Accès refusé
+else Autorisé
+  AssistantController --> Interface : Affiche chatbot
+
+  Interface -> Organisateur : Question 1 : Titre ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 2 : Date début ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 3 : Date fin ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 4 : Lieu ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 5 : Capacité ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 6 : Prix ?
+  Organisateur -> Interface : Répond
+  Interface -> Organisateur : Question 7 : Catégorie ?
+  Organisateur -> Interface : Répond
+
+  Interface -> Organisateur : Affiche récapitulatif
+  Organisateur -> Interface : Valide et soumet le formulaire
+
+  Interface -> EvenementController : POST /dashboard/evenements
+  EvenementController -> EvenementController : Valide les données
+
+  alt Validation échoue
+    EvenementController --> Interface : Erreurs de validation
+    Interface --> Organisateur : Affiche erreurs
+  else Validation réussie
+    EvenementController -> BD : Crée l'événement
+    BD --> EvenementController : ID événement retourné
+    EvenementController -> EvenementController : Passe le statut à "En attente"
+    EvenementController -> Email : Envoie confirmation au créateur
+    EvenementController -> Email : Envoie notification à l'admin
+    EvenementController --> Interface : Succès
+    Interface --> Organisateur : Événement créé en attente
+
+    Email --> Organisateur : Email de confirmation
+    Email --> Admin : Email de validation requise
+
+    Admin -> Interface : Examine l'événement
+    Admin -> EvenementController : POST confirm ou reject
+
+    alt Admin approuve
+      EvenementController -> BD : Passe le statut à "Actif"
+      EvenementController -> Email : Notifie l'organisateur
+      Email --> Organisateur : Événement approuvé
+    else Admin rejette
+      EvenementController -> BD : Passe le statut à "Rejeté"
+      EvenementController -> Email : Envoie la raison
+      Email --> Organisateur : Événement rejeté avec raison
+    end
+  end
+end
+
+note right of EvenementController
+  Contrôleur réel:
+  App\Http\Controllers\Dashboard\
+  EvenementController
+
+  Routes:
+  POST /dashboard/evenements (store)
+  POST /dashboard/evenements/{id}/confirm (admin)
+  POST /dashboard/evenements/{id}/reject (admin)
+
+  Middleware: auth, verified, dashboard
+end note
+
+note right of AssistantController
+  Contrôleur réel:
+  App\Http\Controllers\site\
+  AssistantController
+
+  Route: GET /assistant
+  Vérifie: hasDashboardAccess()
+end note
+@enduml

@@ -1,0 +1,31 @@
+@startuml Figure2_Creer_Compte
+actor Utilisateur
+participant Interface
+participant "Contrôleur d'inscription" as InscriptionCtrl
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède au formulaire
+Utilisateur -> Interface : Remplit le formulaire
+Interface -> InscriptionCtrl : Envoie les données
+InscriptionCtrl -> InscriptionCtrl : Valide les informations
+
+alt Validation échoue
+  InscriptionCtrl --> Interface : Erreurs
+  Interface --> Utilisateur : Affiche erreurs à corriger
+else Validation réussie
+  InscriptionCtrl -> BD : Crée Personne
+  BD --> InscriptionCtrl : ID Personne
+  InscriptionCtrl -> BD : Crée Utilisateur
+  BD --> InscriptionCtrl : ID Utilisateur
+  InscriptionCtrl --> Interface : Compte créé
+  Interface --> Utilisateur : Redirection /login
+end
+
+note right of InscriptionCtrl
+  Contrôleur réel:
+  App\Http\Controllers\Auth\
+  RegisteredUserController
+
+  Route: POST /register
+end note
+@enduml

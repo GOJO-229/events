@@ -1,0 +1,377 @@
+================================================================================
+           DIAGRAMME DE CAS D'UTILISATION - CRÉATION D'UN ÉVÉNEMENT
+================================================================================
+
+REPRÉSENTATION ASCII DU SYSTÈME:
+═══════════════════════════════════════════════════════════════════════════════
+
+                     ┌─────────────────────────────────────┐
+                     │                                     │
+                     │    SYSTÈME DE GESTION ÉVÉNEMENTS    │
+                     │                                     │
+                     └─────────────────────────────────────┘
+
+
+ACTEURS PRINCIPAUX:
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────┐    ┌──────────────────────┐    ┌─────────────────┐
+│   ORGANISATEUR      │    │   ADMINISTRATEUR     │    │   PARTICIPANT   │
+│  (Principal)        │    │  (Superviseur)       │    │  (Consultatif)  │
+└─────────────────────┘    └──────────────────────┘    └─────────────────┘
+
+
+CAS D'UTILISATION ET INTERACTIONS:
+═══════════════════════════════════════════════════════════════════════════════
+
+                            ┌─────────────────────┐
+                            │  Se Connecter       │
+                            │  (Authentification) │
+                            └────────────┬────────┘
+                                         │
+                    Organisateur         │
+                          │              │
+                          └──────────────┤
+                                         │
+                    ┌────────────────────▼─────────────────────┐
+                    │                                          │
+                    │    CRÉER UN ÉVÉNEMENT (USE CASE)        │
+                    │                                          │
+                    └────────────────────┬─────────────────────┘
+                                         │
+        ┌────────────────────┬───────────┼────────────┬─────────────────┐
+        │                    │           │            │                 │
+        ▼                    ▼           ▼            ▼                 ▼
+    ┌──────────┐      ┌────────────┐ ┌──────────┐ ┌──────────┐   ┌──────────┐
+    │ Remplir  │      │ Sélectionner│ │ Définir  │ │ Définir  │   │ Charger  │
+    │Détails   │      │ Catégorie   │ │ Capacité │ │   Prix   │   │  Image   │
+    │(Titre,   │      │             │ │ Maximale │ │(Optionnel)   │          │
+    │Desc.,    │      │             │ │          │ │          │   │          │
+    │Date, Lieu)       └────────────┘ └──────────┘ └──────────┘   └──────────┘
+    └──────────┘
+
+
+FLUX DÉTAILLÉ DES CAS D'UTILISATION:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ACCÉDER AU FORMULAIRE D'ASSISTANT
+   ┌─────────────────────────────────┐
+   │ Organisateur clique sur         │
+   │ "Assistant Création Événement"  │
+   └────────────┬────────────────────┘
+                │
+   ┌────────────▼────────────┐
+   │ Système affiche la      │
+   │ page d'assistant        │
+   │ (chatbot interactif)    │
+   └─────────────────────────┘
+
+
+2. INTERACTION AVEC LE CHATBOT
+   Organisateur        Système
+        │                │
+        │────Question 1──▶│ "Quel est le titre ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "Conférence Tech 2026"
+        │
+        │────Question 2──▶│ "Description ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "Une conférence sur l'IA..."
+        │
+        │────Question 3──▶│ "Date et heure de début ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "2026-06-15T14:00"
+        │
+        │────Question 4──▶│ "Date et heure de fin ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "2026-06-15T18:00"
+        │
+        │────Question 5──▶│ "Lieu ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "Paris, Salle A"
+        │
+        │────Question 6──▶│ "Capacité maximale ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "100"
+        │
+        │────Question 7──▶│ "Prix d'inscription ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "25.50"
+        │
+        │────Question 8──▶│ "Catégorie ?"
+        │◀─Afficher────────│
+        │────Réponse──────▶│ "1 (Conférence)"
+
+
+3. VALIDATION ET APERÇU
+   ┌──────────────────────────────┐
+   │ Système affiche récapitulatif│
+   │ avec toutes les informations │
+   └────────────┬─────────────────┘
+                │
+   ┌────────────▼──────────────────┐
+   │ Organisateur valide et crée   │
+   │ l'événement                   │
+   └────────────┬──────────────────┘
+                │
+   ┌────────────▼──────────────────┐
+   │ L'événement est créé avec     │
+   │ statut "En attente"           │
+   └───────────────────────────────┘
+
+
+4. VALIDATION PAR L'ADMINISTRATEUR
+   ┌────────────────────────────────┐
+   │ Administrateur reçoit la       │
+   │ notification de nouvel événement
+   └────────────┬───────────────────┘
+                │
+   ┌────────────▼──────────────────────────┐
+   │ Admin examine les détails             │
+   │ ├─ Vérifier les informations          │
+   │ ├─ Vérifier l'image/contenu           │
+   │ └─ Détecter du contenu inapproprié    │
+   └────────────┬──────────────────────────┘
+                │
+     ┌──────────┴──────────┐
+     │                     │
+     ▼                     ▼
+   ┌───────────┐      ┌───────────────┐
+   │Approuver  │      │Rejeter avec   │
+   │Événement  │      │Raison         │
+   └─────┬─────┘      └────────┬──────┘
+         │                     │
+   Statut="Actif"        Statut="Rejeté"
+
+
+5. PARTICIPATION
+   ┌──────────────────────────────┐
+   │ Participant voit l'événement │
+   │ approuvé dans la liste       │
+   └────────────┬─────────────────┘
+                │
+   ┌────────────▼──────────────────┐
+   │ Participant s'inscrit à       │
+   │ l'événement                   │
+   └────────────┬──────────────────┘
+                │
+   ┌────────────▼──────────────────┐
+   │ Système envoie confirmation   │
+   │ et génère code QR pour billet │
+   └───────────────────────────────┘
+
+
+DIAGRAMME UML SIMPLIFIÉ:
+═══════════════════════════════════════════════════════════════════════════════
+
+                         ┌────────────────┐
+                         │  Utilisateur   │
+                         └────────┬───────┘
+                                  │
+                  ┌───────────────┼───────────────┐
+                  │               │               │
+                  ▼               ▼               ▼
+            ┌──────────┐    ┌──────────┐   ┌──────────┐
+            │Organisa- │    │  Admin   │   │Partici-  │
+            │teur      │    │          │   │pant      │
+            └─────┬────┘    └────┬─────┘   └────┬─────┘
+                  │               │             │
+                  └───────────┬───┴─────────────┘
+                              │
+                    ┌─────────▼──────────┐
+                    │  Événement         │
+                    ├───────────────────┤
+                    │- ID                │
+                    │- Titre             │
+                    │- Description       │
+                    │- Date Début        │
+                    │- Date Fin          │
+                    │- Lieu              │
+                    │- Capacité          │
+                    │- Prix              │
+                    │- Catégorie         │
+                    │- Image             │
+                    │- Statut            │
+                    │- Créateur          │
+                    └────────────────────┘
+
+
+SCÉNARIOS PRINCIPAUX:
+═══════════════════════════════════════════════════════════════════════════════
+
+SCÉNARIO 1: CRÉATION RÉUSSIE
+─────────────────────────────
+1. Organisateur accède à l'assistant
+2. Répond aux 8 questions du chatbot
+3. Valide le récapitulatif
+4. Événement créé (Statut: "En attente")
+5. Administrateur approuve
+6. Événement passe à "Actif"
+7. Participants peuvent s'inscrire
+
+
+SCÉNARIO 2: CRÉATION AVEC REJET
+─────────────────────────────────
+1. Organisateur crée un événement
+2. Administrateur examine le contenu
+3. Conteneur inapproprié détecté
+4. Admin rejette avec raison
+5. Organisateur reçoit notification
+6. Peut modifier et resoummettre
+
+
+SCÉNARIO 3: MODIFICATION D'ÉVÉNEMENT
+──────────────────────────────────────
+1. Organisateur voit ses événements
+2. Clique sur "Modifier"
+3. Peut changer les informations
+4. Soumet les modifications
+5. Admin revalide si changements majeurs
+6. Modifications appliquées
+
+
+PERMISSIONS ET RÔLES:
+═══════════════════════════════════════════════════════════════════════════════
+
+ORGANISATEUR:
+  ✓ Créer des événements
+  ✓ Modifier ses propres événements
+  ✓ Voir ses événements et inscriptions
+  ✓ Envoyer des emails aux inscrits
+  ✓ Accéder aux statistiques
+  ✗ Valider/Rejeter événements
+  ✗ Voir les événements d'autres organisateurs
+
+ADMINISTRATEUR:
+  ✓ Créer des événements
+  ✓ Valider/Rejeter événements
+  ✓ Voir TOUS les événements
+  ✓ Supprimer des événements
+  ✓ Gérer les catégories
+  ✓ Gérer les utilisateurs
+  ✓ Voir les logs d'audit
+  ✓ Configurer SSO
+
+PARTICIPANT:
+  ✓ Voir les événements actifs
+  ✓ S'inscrire aux événements
+  ✓ Voir ses inscriptions
+  ✓ Télécharger son code QR
+  ✓ Accéder à la liste des participants (network)
+  ✗ Créer des événements
+  ✗ Valider des événements
+
+
+DONNÉES COLLECTÉES LORS DE LA CRÉATION:
+═══════════════════════════════════════════════════════════════════════════════
+
+Question 1: TITRE DE L'ÉVÉNEMENT
+         Type: Texte (requis)
+         Validation: Non vide, max 255 caractères
+         Exemple: "Conférence IA 2026"
+
+Question 2: DESCRIPTION
+         Type: Texte long (requis)
+         Validation: Non vide, max 2000 caractères
+         Exemple: "Une conférence interactive sur..."
+
+Question 3: DATE DE DÉBUT
+         Type: DateTime (requis)
+         Format: YYYY-MM-DDTHH:MM
+         Validation: Date future, avant date fin
+         Exemple: "2026-06-15T14:00"
+
+Question 4: DATE DE FIN
+         Type: DateTime (requis)
+         Format: YYYY-MM-DDTHH:MM
+         Validation: Après date début
+         Exemple: "2026-06-15T18:00"
+
+Question 5: LIEU
+         Type: Texte (requis)
+         Validation: Non vide, max 255 caractères
+         Exemple: "Paris, Salle A du Centre Expo"
+
+Question 6: CAPACITÉ MAXIMALE
+         Type: Nombre (optionnel)
+         Validation: Nombre positif ou vide
+         Exemple: "100" ou vide = illimitée
+
+Question 7: PRIX D'INSCRIPTION
+         Type: Nombre décimal (optionnel)
+         Validation: Nombre positif ou vide (gratuit)
+         Exemple: "25.50" ou vide = gratuit
+
+Question 8: CATÉGORIE
+         Type: Select (requis)
+         Options: Conférence, Atelier, Concert, etc.
+         Validation: Catégorie existante
+         Exemple: "1" = Conférence
+
+
+INTÉGRATIONS SYSTÈME:
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ ASSISTANT CHATBOT
+  - Interface conversationnelle
+  - Questions guidées
+  - Pré-remplissage du formulaire
+  - Validation progressive
+
+✓ NOTIFICATIONS
+  - Email de confirmation créateur
+  - Notification admin pour validation
+  - Email de rejet (si rejeté)
+  - Notification aux inscrits (modifications)
+
+✓ QR CODE
+  - Généré automatiquement pour les inscrits
+  - Téléchargeable en PDF
+  - Scannable à l'entrée de l'événement
+
+✓ STATISTIQUES
+  - Nombre d'inscrits
+  - Taux d'occupation
+  - Statistiques par catégorie
+  - Tendances des événements
+
+✓ MESSAGES
+  - Communication entre organisateur et participants
+  - Discussion sur événement
+
+✓ RÉSEAU
+  - Affichage des participants d'un événement
+  - Networking entre participants
+
+
+FLUX DE DONNÉES:
+═══════════════════════════════════════════════════════════════════════════════
+
+Utilisateur ─────────────▶ Assistant (Chatbot) ─────────────▶ API
+    │                           │                              │
+    │                           ▼                              │
+    │                    Validation Frontend             Validation Backend
+    │                           │                              │
+    └──────────────────────────┴──────────────────────────────▼
+                              Base de Données
+                              (SQLite/MySQL)
+                                   │
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    ▼              ▼              ▼
+                Événements    Utilisateurs   Catégories
+
+
+STATUTS D'ÉVÉNEMENT:
+═══════════════════════════════════════════════════════════════════════════════
+
+BROUILLON        ──────▶  EN ATTENTE  ──────▶  ACTIF  ──────▶  TERMINÉ
+  │                                           │
+  │                                           └────▶ ANNULÉ
+  │
+  └──────────────────────▶ REJETÉ
+
+
+================================================================================
+                            FIN DU DIAGRAMME
+================================================================================

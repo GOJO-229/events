@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Red background box with rounded corners -->
+  <path d="M10 15 Q10 10 15 10 L85 10 Q90 10 90 15 L90 85 Q90 90 85 90 L15 90 Q10 90 10 85 L10 15 Z" fill="#FF5745" stroke="none"/>
+  
+  <!-- Yellow notification dot -->
+  <circle cx="80" cy="22" r="4.5" fill="#FFD54F"/>
+  
+  <!-- White "i" character -->
+  <!-- Dot -->
+  <circle cx="50" cy="30" r="4" fill="white"/>
+  <!-- Vertical line -->
+  <rect x="47.5" y="40" width="5" height="35" rx="2.5" fill="white"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF4E3A"/>
+      <stop offset="100%" style="stop-color:#FFD93D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fond blanc -->
+  <rect width="600" height="200" rx="20" fill="white"/>
+
+  <!-- Icône : carré arrondi dégradé rouge-or -->
+  <rect x="30" y="40" width="120" height="120" rx="24" fill="url(#fire)"/>
+
+  <!-- Flamme / lettre I stylisée -->
+  <rect x="83" y="58" width="14" height="56" rx="7" fill="white"/>
+  <!-- Étincelle dorée -->
+  <circle cx="98" cy="55" r="5" fill="#FFD93D"/>
+  <circle cx="109" cy="63" r="3" fill="white" fill-opacity="0.65"/>
+  <circle cx="73" cy="60" r="2.5" fill="white" fill-opacity="0.45"/>
+  <!-- Arc décoratif -->
+  <path d="M55 120 Q72 106 92 102 Q112 98 122 112" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+
+  <!-- Étoiles -->
+  <polygon points="138,42 141,52 151,52 143,58 146,68 138,62 130,68 133,58 125,52 135,52" fill="#FFD93D"/>
+  <polygon points="156,60 158,66 164,66 159,70 161,76 156,72 151,76 153,70 148,66 154,66" fill="#FF4E3A"/>
+
+  <!-- Texte Itelo -->
+  <text x="175" y="100" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#FF4E3A" letter-spacing="-1">Itelo</text>
+  <!-- Texte Events -->
+  <text x="175" y="152" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#FFD93D" letter-spacing="-1">Events</text>
+
+  <!-- Ligne séparatrice -->
+  <rect x="175" y="162" width="240" height="2" rx="1" fill="#FFD93D" fill-opacity="0.5"/>
+
+  <!-- Sous-titre -->
+  <text x="175" y="183" font-family="Arial, sans-serif" font-size="13" fill="#AAAAAA" letter-spacing="3">PLATEFORME DE GESTION</text>
+
+  <!-- Point accent rouge -->
+  <circle cx="163" cy="100" r="6" fill="#FF4E3A"/>
+</svg>

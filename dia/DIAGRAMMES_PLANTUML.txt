@@ -1,0 +1,187 @@
+================================================================================
+                    CODES PLANTUML - TOUS LES DIAGRAMMES
+================================================================================
+
+================================================================================
+FIGURE 1 : Diagramme de cas d'utilisation - S'inscrire à un événement
+================================================================================
+
+@startuml Figure1_Inscrire_Evenement
+left to right direction
+
+actor Participant
+actor Système
+
+rectangle "Système de Gestion d'Événements" {
+  usecase "Consulter les évènements" as UC1
+  usecase "Voir les détails d'un évènement" as UC2
+  usecase "S'inscrire à un évènement" as UC3
+  usecase "Recevoir une notification" as UC4
+  usecase "Télécharger le billet QR code" as UC5
+}
+
+Participant --> UC1
+Participant --> UC2
+Participant --> UC3
+UC3 --> UC4
+UC3 --> UC5
+Système --> UC1
+Système --> UC2
+Système --> UC3
+Système --> UC4
+Système --> UC5
+@enduml
+
+
+================================================================================
+FIGURE 2 : Diagramme de séquence - Créer un compte
+================================================================================
+
+@startuml Figure2_Creer_Compte
+actor Utilisateur
+participant Interface
+participant Contrôleur
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède au formulaire
+Utilisateur -> Interface : Remplit le formulaire
+Interface -> Contrôleur : Envoie les données
+Contrôleur -> Contrôleur : Vérifie les informations
+Contrôleur -> BD : Créé le compte utilisateur
+BD --> Contrôleur : Compte créé avec succès
+Contrôleur -> Contrôleur : Génère confirmation
+Contrôleur --> Interface : Confirmation
+Interface --> Utilisateur : Compte créé avec succès
+@enduml
+
+
+================================================================================
+FIGURE 3 : Diagramme de séquence - S'authentifier
+================================================================================
+
+@startuml Figure3_Authentifier
+actor Utilisateur
+participant "Interface de Connexion" as Interface
+participant "Contrôleur Auth" as Auth
+participant "Base de Données" as BD
+
+Utilisateur -> Interface : Accède à la connexion
+Utilisateur -> Interface : Saisit email/mot de passe
+Interface -> Auth : Envoie les identifiants
+Auth -> BD : Recherche l'utilisateur
+BD --> Auth : Utilisateur trouvé
+Auth -> Auth : Vérifie le mot de passe
+Auth -> Auth : Charge les permissions
+Auth --> Interface : Autorisation accordée
+Interface -> Interface : Crée la session
+Interface --> Utilisateur : Redirection vers le dashboard
+@enduml
+
+
+================================================================================
+FIGURE 4 : Diagramme de séquence - Créer un événement
+================================================================================
+
+@startuml Figure4_Creer_Evenement
+actor Organisateur
+participant Interface
+participant "Contrôleur Événement" as Controller
+participant "Base de Données" as BD
+participant Notification
+
+Organisateur -> Interface : Accède au formulaire
+Organisateur -> Interface : Remplit le formulaire
+Interface -> Controller : Envoie les données
+Controller -> Controller : Valide les informations
+Controller -> BD : Enregistre l'événement
+BD --> Controller : Événement créé avec ID
+Controller -> BD : Passe le statut en "En attente"
+BD --> Controller : Statut mis à jour
+Controller -> Notification : Déclenche la notification
+Notification -> Notification : Génère message pour admin
+Notification --> Organisateur : Notification envoyée à l'admin
+Controller --> Interface : Succès
+Interface --> Organisateur : Événement créé avec succès
+@enduml
+
+
+================================================================================
+                         INSTRUCTIONS D'UTILISATION
+================================================================================
+
+1. Copier le code @startuml ... @enduml correspondant
+2. Créer un fichier avec l'extension .puml ou .plantuml
+3. Coller le code dans le fichier
+4. Ouvrir avec PlantUML (Visual Studio Code avec extension PlantUML)
+5. Clic droit → "Preview Current Diagram"
+
+EXEMPLE DE FICHIER:
+─────────────────
+
+Créer un fichier nommé : figure1.puml
+Contenu :
+
+@startuml Figure1_Inscrire_Evenement
+left to right direction
+
+actor Participant
+actor Système
+
+rectangle "Système de Gestion d'Événements" {
+  usecase "Consulter les évènements" as UC1
+  usecase "Voir les détails d'un évènement" as UC2
+  usecase "S'inscrire à un évènement" as UC3
+  usecase "Recevoir une notification" as UC4
+  usecase "Télécharger le billet QR code" as UC5
+}
+
+Participant --> UC1
+Participant --> UC2
+Participant --> UC3
+UC3 --> UC4
+UC3 --> UC5
+Système --> UC1
+Système --> UC2
+Système --> UC3
+Système --> UC4
+Système --> UC5
+@enduml
+
+
+EXTENSIONS VS CODE RECOMMANDÉES:
+──────────────────────────────
+- PlantUML (jebbs.plantuml)
+- Graphviz (pour le rendu)
+
+
+ÉLÉMENTS CLÉS PLANTUML:
+──────────────────────
+
+CAS D'UTILISATION (Use Case):
+  usecase "Nom du cas" as CODE
+  actor Acteur
+  Acteur --> usecase
+
+SÉQUENCE:
+  actor Acteur
+  participant Element1
+  participant Element2
+  Acteur -> Element1 : Envoi message
+  Element1 -> Element2 : Traitement
+  Element2 --> Element1 : Retour
+  Element1 --> Acteur : Réponse
+
+COULEURS (optionnel):
+  UC1 --> UC2 : relation
+  note on link : Description
+  rectangle "Groupe" { ... }
+
+
+DIAGRAMMES INCLUS:
+─────────────────
+✓ Figure 1 : Cas d'utilisation - S'inscrire à un événement
+✓ Figure 2 : Séquence - Créer un compte
+✓ Figure 3 : Séquence - S'authentifier
+✓ Figure 4 : Séquence - Créer un événement
+
+================================================================================
